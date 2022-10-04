@@ -1,0 +1,306 @@
+The syntax of the FSK scripting language is largely based on standard mathematical formats, with some C-like syntax mixed in.
+
+= General Syntax =
+Unlike languages like Java, FSK has no line termination character. Instead, a single newline character is taken to mean the end of a statement. Please note that this means that FSK is a non-newline-optional language, i.e. you can't have all code on a single line.
+
+== Comments ==
+A single semicolon <code>;</code> marks the starts of a comment. All text succeeding it on that line will be ignored.
+
+<br>
+== Numbers ==
+For the sake of simplicity, FSK doesn't deal with data types. Instead, it treats all numbers (and all mathematical operations thereof) as '''double-precision floating point numbers''' ("doubles").
+
+Parsed formats include '''integer''' (e.g. <code>74</code>) and '''decimal''' (e.g. <code>0.4</code>, <code>.4</code>, or <code>3.1</code>).
+
+=== Constants ===
+The format doesn't use class or file structures, so all available mathematical constants are baked directly into the syntax.<br>
+These include:
+* <code>pi</code> - Pi π (~3.14159)
+* <code>e</code> - Euler's number (~2.71828)
+
+The syntax also supports the logical constants <code>true</code> and <code>false</code>, whose mathematical values are <code>1</code> and <code>0</code> respectively. While they don't serve any express purpose here, they remain for convenience when working with logical operators.
+
+<br>
+== Variables ==
+Variables are implicit, and are defined within a script the moment they are used. In other words, there's no need to define or declare anything!
+By default, all variables which have not yet been assigned a value (either in- or outside of the script) will hold the value <code>0</code>.
+
+The format for variables is <code>{x}</code>, where <code>x</code> is in place of the variable name. Variable names can contain ''any'' characters, including (but not limited to) uppercase letters, lowercase letters, numbers, underscores, dashes, slashes, and more.
+
+<br>
+== Brackets ==
+Putting an expression inside brackets allows you to control the order in which operations are made, among other things. With PEMDAS/BEDMAS in mind, consider the following:
+<source>
+{x} = 1 - (2 + 3)
+</source>
+Versus:
+<source>
+{x} = 1 - 2 + 3
+</source>
+
+<br>
+== Negatives ==
+Any expression can be negated, done simply by putting a minus sign (<code>-</code>) in front of it. This includes variables, brackets, numbers, constants, and more.
+
+For example, <code>-{x}</code> would be equal to <code>-9</code> if <code>x</code> was equal to <code>9</code>.
+
+<br>
+== Assignment ==
+Variable assignments are denoted by the <code>=</code> token, as follows:
+<source>
+{x} = {y}
+</source>
+The left-hand side of the expression must always be a variable, nothing more, nothing less. The right-hand side, on the other hand, can be any expression:
+<source>
+{x} = (4 - {y}) * 7 + 4 ; Still okay
+</source>
+
+=== Interpolation ===
+As a second assignment operator, FSK boasts built-in interpolation syntax:
+<source>
+{x} @ {y} -> {z}
+</source>
+(Read as ''"x at y goes to z"'')
+<br><br>
+
+Just like the regular assignment operator, the left-hand-most argument must be a variable, and is the variable which is being assigned. Both the middle and right-hand arguments, however, can be any expression.
+
+The middle argument is the progress between the left- and right-hand arguments, represented as a decimal between <code>0</code> and <code>1</code>. Although any expression or value is permitted here, it typically tends to be another variable which changes over time.
+
+Lastly, the right-most argument is any value, variable, or expression to interpolate to from the original value of the left-most argument.<br>
+Assuming <code>a @ progress -> b</code>, the purely mathematical equivalent would be <code>a = a + (b - a) * progress</code>.
+
+<br>
+== Implicit Multiplication ==
+The main standout feature of FSK is that in most cases, the multiplication sign (<code>*</code> operator) can be omitted entirely. This is because FSK parses multiplication implicitly when possible, to more closely reflect strictly mathematical formats.
+
+Multiplication is implicit between any two tokens which exhibit a clear word-boundary.<br>
+Some examples:
+<source>
+; These are okay
+{x} = 2{y}
+{x} = 4pi
+{x} = {y}{z}
+{x} = {x}sin(3)
+{x} = 3(1 + 2)
+{x} = (1 + 2)(3 - 4)
+{x} = sin(3)pi
+</source>
+<source>
+; These are NOT okay
+{x} = pipi
+{x} = pi pi
+{x} = pisin(5)
+{x} = pi sin(5)
+</source>
+
+<br>
+------
+= Operators =
+Like PEMDAS/BEDMAS would have you already familiarized with, FSK too has a specific order of operations:
+# Brackets (expressions inside brackets are evaluated first)
+# <code>^</code>, <code>!</code>
+# <code>*</code>, <code>/</code>, <code>%</code>
+# <code>+</code>, <code>-</code>
+# <code>==</code>, <code>!=</code>, <code>></code>, <code><</code>, <code>>=</code>, <code><=</code>
+# <code>&&</code>
+# <code>||</code>
+
+== Mathematical Operators ==
+The mathematical operators included in FSK are:
+* <code>+</code> - addition
+* <code>-</code> - subtraction
+* <code>*</code> - multiplication
+* <code>/</code> - division
+* <code>^</code> - exponentiation
+* <code>%</code> - modulo
+
+<br>
+== Logical Operators ==
+Logical operators are operators which produce binary (true/false) outputs. Logical operators work with any numerical values, not just logical binary outputs from comparative operations. As a rule, a numerical value of exactly <code>1</code> will be taken to mean <code>true</code>, and anything else as <code>false</code>.<br>
+The ones included in FSK are:
+* <code>&&</code> - logical AND
+* <code>||</code> - logical OR
+* <code>==</code> - comparative equal to
+* <code>!=</code> - comparative not equal to
+* <code>></code> - greater than
+* <code><</code> - lesser than
+* <code>>=</code> - greater than or equals to
+* <code><=</code> - lesser than or equals to
+
+In addition to these binary operators (''i.e. operators which need both right hand side and left hand side inputs''), there is a single unary operator:<br>
+The logical NOT (<code>!</code>).
+
+Putting this symbol in front of any expression will produce its logical inverse, so as to make true become false and vice-versa.
+
+<br>
+== Assignment Operators ==
+All mathematical operators can be combined with an equals sign to create their respective '''assignment operators'''. Just like in languages like Java, these combine the functionality of the two components, by performing an operation on the variable and then assigning it the result.
+
+Some examples:
+<source>
+{x} += 4 ; Same as x=x+4
+{x} /= 2 ; Same as x=x/2
+{x} -= 5{y} ; Same as x=x-(5y)
+</source>
+The same formula holds for every mathematical operator.
+
+<br>
+------
+= Functions =
+
+== Single-Argument Functions ==
+Unlike multi-argument functions, single-argument functions are bracket-optional for the sake of convenience. What this means in practice is that something like both <code>sin({x})</code> and <code>sin {x}</code> are equally correct, and are functionally identical.
+
+Do however keep in mind that something like <code>sin {x} + 2</code> is not the same as <code>sin({x} + 2)</code>, but rather <code>sin({x}) + 2</code>.
+{| class="wikitable" style="margin:auto"
+|-
+! Function !! Description
+|-
+| <code>abs</code>
+| Returns the absolute value of an argument, i.e. the distance to <code>0</code> on a number line (e.g. <code>abs(-3)</code> becomes <code>3</code>, while <code>abs(3)</code> stays <code>3</code>)
+|-
+| <code>acos</code>
+| Arccosine
+|-
+| <code>asin</code>
+| Arcsine
+|-
+| <code>atan</code>
+| Arctangent
+|-
+| <code>cbrt</code>
+| Cube root
+|-
+| <code>ceil</code>
+| Returns the closest integer to the argument which is greater than the argument
+|-
+| <code>cos</code>
+| Cosine
+|-
+| <code>cosh</code>
+| Hyperbolic cosine
+|-
+| <code>curve</code>
+| Returns the argument traced along a sine curve, giving a smoothened value between <code>0</code> and <code>1</code>
+|-
+| <code>exp</code>
+| Returns Euler's number ''e'' raised to the power of the argument
+|-
+| <code>expm1</code>
+| Returns Euler's number ''e'' raised to the power of the argument, minus 1
+|-
+| <code>floor</code>
+| Returns the closest integer to the argument which is lesser than the argument
+|-
+| <code>log</code>
+| Logarithm base ''e'' (natural logarithm)
+|-
+| <code>log10</code>
+| Logarithm base 10
+|-
+| <code>log1p</code>
+| Returns the natural logarithm of the sum of the argument and 1
+|-
+| <code>round</code>
+| Returns the closest integer to the argument
+|-
+| <code>signum</code>
+| Returns the signum function of the argument; <code>0</code> if the argument is zero, <code>1</code> if the argument is greater than zero, <code>-1</code> if the argument is less than zero
+|-
+| <code>sin</code>
+| Sine
+|-
+| <code>sinh</code>
+| Hyperbolic sine
+|-
+| <code>sqrt</code>
+| Square root
+|-
+| <code>tan</code>
+| Tangent
+|-
+| <code>tanh</code>
+| Hyperbolic tangent
+|-
+| <code>wrapto180</code>
+| Wraps an angle in degrees around -180 and 180
+|}
+
+<br>
+== Double-Argument Functions ==
+{| class="wikitable" style="margin:auto"
+|-
+! Function !! Description
+|-
+| <code>atan2(y, x)</code>
+| Returns the angle ''theta'' from the conversion of rectangular coordinates (x, y) to polar coordinates (r, ''theta'')
+|-
+| <code>hypot(a, b)</code>
+| Hypotenuse
+|-
+| <code>logn(n, value)</code>
+| Logarithm base <code>n</code>
+|-
+| <code>max(a, b)</code>
+| Returns the largest of <code>a</code> and <code>b</code>
+|-
+| <code>min(a, b)</code>
+| Returns the smallest of <code>a</code> and <code>b</code>
+|-
+| <code>root(value, n)</code>
+| Returns the <code>n</code>th root of <code>value</code> (i.e. <code>value^(1/n)</code>)
+|}
+
+<br>
+== Triple-Argument Functions ==
+{| class="wikitable" style="margin:auto"
+|-
+! Function !! Description
+|-
+| <code>animate(frame, duration, frameStart)</code>
+| 
+|-
+| <code>clamp(value, min, max)</code>
+| Returns <code>value</code> clamped to the given minimum and maximum values
+|-
+| <code>if(condition, result, else)</code>
+| Performs a logical operation and returns a value based on its result; if <code>condition</code> evaluates to <code>true</code>, <code>result</code> is returned - otherwise, <code>else</code> is returned
+|}
+
+<br>
+== Quintuple-Argument Functions ==
+{| class="wikitable" style="margin:auto"
+|-
+! Function !! Description
+|-
+| <code>animate2(frame, duration, frameStart, fadeIn, fadeOut)</code>
+| 
+|}
+
+<br>
+------
+= Keywords =
+
+== out ==
+The <code>out</code> keyword, quite simply, allows you to send data directly to the application reading the FSK file.
+<source>
+out "channel" (data...)
+</source>
+
+<code>"channel"</code> is strictly a string telling the application in question what kind of data you're sending. As such, you could in theory put whatever you want within the quotes. Although frustratingly, you have to know which channels the application is listening for, lest your data be discarded.
+
+<code>data...</code> refers to any number of expressions to be sent to the application, separated by commas (<code>,</code>).<br>
+An example could be:
+<source>
+out "print" (4, 2{x})
+</source>
+
+However, the data could also be left blank:
+<source>
+out "perform_action" ()
+</source>
+
+It's entirely up to the application and user, based on what it's being used for.
+
+__FORCETOC__
